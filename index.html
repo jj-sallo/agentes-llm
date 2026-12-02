@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agentes LLM — Laboratorio técnico</title>
+<style>
+:root{--bg:#0b0e12;--panel:#11161d;--panel2:#151b23;--line:#29323d;--text:#edf4f8;--muted:#9aa7b3;--cyan:#57d3c6;--amber:#e7b75a;--lime:#a8d66d;--red:#ef7d78;--blue:#78a8df}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Segoe UI,sans-serif;font-size:15px;line-height:1.55}
+button,input{font:inherit}button{cursor:pointer}.mono,code,pre,.tag{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+.topbar{position:sticky;top:0;z-index:20;height:58px;display:flex;align-items:center;gap:20px;padding:0 24px;border-bottom:1px solid var(--line);background:rgba(11,14,18,.96)}
+.brand{font-weight:800;letter-spacing:.02em;white-space:nowrap}.brand b{color:var(--cyan)}nav{display:flex;gap:4px;overflow:auto}nav button{border:0;background:none;color:var(--muted);padding:8px 10px;border-radius:4px;white-space:nowrap}nav button.active,nav button:hover{color:var(--text);background:#1a222b}
+.shell{max-width:1180px;margin:auto;padding:28px 24px 70px}.view{display:none}.view.active{display:block}.section-head{display:flex;justify-content:space-between;align-items:end;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:22px}.section-head h1{margin:0;font-size:28px}.section-head p{margin:0;color:var(--muted)}.kicker{color:var(--cyan);font-family:monospace;font-size:12px;text-transform:uppercase;letter-spacing:.12em}
+.grid{display:grid;gap:16px}.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.panel{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:18px}.panel h2,.panel h3{margin-top:0}.muted{color:var(--muted)}.accent{color:var(--cyan)}.amber{color:var(--amber)}.lime{color:var(--lime)}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:3px;padding:3px 7px;color:var(--muted);font-size:11px;margin:2px}.tag.cyan{color:var(--cyan);border-color:#35665f}.tag.amber{color:var(--amber);border-color:#6d5a32}
+.btn{border:1px solid var(--line);background:#17202a;color:var(--text);border-radius:4px;padding:9px 12px}.btn:hover{border-color:#4a5a68}.btn.primary{background:var(--cyan);border-color:var(--cyan);color:#09100f;font-weight:700}.btn.danger{color:var(--red)}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:24px;align-items:center}.hero h1{font-size:38px;line-height:1.12;margin:8px 0 14px}.hero p{color:var(--muted);max-width:650px}.actions{display:flex;gap:8px;margin-top:18px}
+.arch{display:grid;grid-template-columns:1fr 1.25fr 1fr;align-items:center;gap:8px}.node{border:1px solid var(--line);background:#0d1116;border-radius:5px;padding:10px;text-align:center;font-family:monospace;font-size:12px}.node.focus{border-color:var(--cyan);color:var(--cyan)}.arrow{text-align:center;color:var(--muted)}
+.progress-track{height:7px;background:#202833;border-radius:4px;overflow:hidden}.progress-track i{display:block;height:100%;background:var(--cyan);width:0%;transition:.25s}.progress-row{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px}
+.module-tabs{display:flex;gap:6px;overflow:auto;margin-bottom:14px}.module-tabs button{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:4px;padding:8px 10px;white-space:nowrap}.module-tabs button.active{border-color:var(--cyan);color:var(--cyan)}.module-content{display:none}.module-content.active{display:block}
+.module-layout{display:grid;grid-template-columns:1.55fr .45fr;gap:16px}.concept-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.concept-grid h3{font-size:15px;color:var(--cyan);margin:0 0 5px}.concept-grid p{margin:0;color:var(--muted);font-size:13px}
+pre{background:#080b0f;border:1px solid var(--line);border-radius:5px;padding:13px;overflow:auto;color:#cad7df;font-size:12px}code .kw{color:var(--amber)}
+.demo-stage{min-height:270px}.steps{display:flex;gap:5px;margin:12px 0}.step{flex:1;height:5px;background:#26303a}.step.on{background:var(--cyan)}.demo-current{border-left:3px solid var(--cyan);padding-left:13px}.trace{display:grid;gap:7px}.trace-row{display:grid;grid-template-columns:150px 1fr;border:1px solid var(--line);border-radius:4px;overflow:hidden}.trace-row b{padding:8px;background:#19212a;color:var(--cyan);font-family:monospace;font-size:12px}.trace-row span{padding:8px;color:var(--muted)}
+.flow{display:flex;align-items:center;gap:6px;overflow:auto}.flow .node{min-width:120px}.flow .arrow{min-width:20px}.tool-result{border:1px solid #3d675f;background:#10201d;padding:10px;border-radius:4px}.memory-box{border:1px solid var(--line);border-radius:5px;padding:10px;min-height:90px}.memory-box h4{margin:0 0 7px}.memory-item{display:inline-block;padding:4px 7px;background:#1c2630;border-radius:3px;margin:3px;font-size:12px}.memory-item.hit{border:1px solid var(--cyan)}
+.pattern-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pattern{border-left:2px solid var(--amber);padding-left:12px}.pattern h3{font-size:16px;margin:0}.pattern p{color:var(--muted);margin:5px 0}
+.question-card{max-width:820px}.option{display:block;width:100%;text-align:left;margin:8px 0;padding:11px;border:1px solid var(--line);border-radius:4px;background:#0d1217;color:var(--text)}.option:hover{border-color:#536270}.option.correct{border-color:var(--lime);background:#172319}.option.incorrect{border-color:var(--red);background:#291718}.feedback{display:none;margin-top:12px;border-top:1px solid var(--line);padding-top:12px}.feedback.show{display:block}.filters{display:flex;gap:8px;margin-bottom:14px}.filters select{background:var(--panel);color:var(--text);border:1px solid var(--line);padding:8px;border-radius:4px}
+.exercise{display:none}.exercise.active{display:block}.exercise-nav{display:flex;gap:6px;margin-bottom:12px}.exercise-nav button{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:4px;padding:7px 9px}.exercise-nav button.active{color:var(--cyan);border-color:var(--cyan)}
+.exam-choice{display:flex;flex-direction:column;gap:10px}.exam-choice button{min-height:90px;text-align:left}.exam-list{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:12px 0}.exam-list button{padding:7px 0;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:3px}.exam-list button.done{border-color:var(--cyan);color:var(--cyan)}.exam-list button.current{background:#203035}.exam-result{display:none}.review-item{border-top:1px solid var(--line);padding:12px 0}.review-item .bad{color:var(--red)}.review-item .good{color:var(--lime)}
+.metric{font-size:24px;font-weight:800}.stat-label{color:var(--muted);font-size:12px}.reset-row{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
+@media(max-width:850px){.topbar{padding:0 12px;gap:8px}.brand{font-size:14px}.shell{padding:20px 14px 60px}.grid2,.grid3,.grid4,.hero,.module-layout{grid-template-columns:1fr}.grid4{grid-template-columns:repeat(2,1fr)}.section-head{display:block}.section-head p{margin-top:6px}.arch{grid-template-columns:1fr}.arch .arrow{transform:rotate(90deg)}.concept-grid{grid-template-columns:1fr}.pattern-grid{grid-template-columns:1fr}.exam-list{grid-template-columns:repeat(5,1fr)}.hero h1{font-size:31px}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="brand">AGENTES <b>LLM</b></div><nav aria-label="Navegación principal">
+<button data-view="inicio" class="active">Inicio</button><button data-view="fundamentos">Fundamentos</button><button data-view="arquitectura">Arquitectura</button><button data-view="patrones">Patrones de diseño</button><button data-view="evaluacion">Evaluación</button><button data-view="progreso">Mi progreso</button>
+</nav></header>
+<main class="shell">
+<section id="inicio" class="view active">
+  <div class="hero">
+    <div><span class="kicker">Manual de ingeniería / nivel práctico</span><h1>Diseñar agentes no es diseñar un prompt</h1><p>Aprende cómo los componentes, el control de ejecución, las herramientas y la evaluación forman un sistema capaz de percibir, decidir y actuar.</p><div class="actions"><button class="btn primary" onclick="showView('fundamentos')">Comenzar módulo 1</button><button class="btn" onclick="showView('evaluacion')">Ir a evaluaciones</button></div></div>
+    <div class="panel"><div class="progress-row"><span>Arquitectura básica</span><span class="mono">SISTEMA ACTIVO</span></div><div class="arch"><div><div class="node">TAREA</div><div class="arrow">↓</div><div class="node">OBSERVACIÓN</div></div><div><div class="node focus">ORQUESTADOR</div><div class="arrow">↕</div><div class="node">MODELO DE LENGuaje</div></div><div><div class="node">ESTADO</div><div class="arrow">←</div><div class="node">HERRAMIENTAS</div></div></div></div>
+  </div>
+  <div class="grid grid3" style="margin-top:22px">
+    <div class="panel"><span class="tag cyan">01–04</span><h3>Fundamentos del sistema</h3><p class="muted">LLMs, arquitectura, herramientas, contexto y memoria.</p></div>
+    <div class="panel"><span class="tag amber">05–06</span><h3>Control y patrones</h3><p class="muted">Planificación, bucles, routing, workflows y multiagente.</p></div>
+    <div class="panel"><span class="tag">07</span><h3>Confiabilidad</h3><p class="muted">Métricas, trazabilidad, seguridad y evaluación reproducible.</p></div>
+  </div>
+  <div class="grid grid2" style="margin-top:16px">
+    <div class="panel"><h3>Progresión recomendada</h3><p><span class="tag">1</span> Comprende el componente</p><p><span class="tag">2</span> Diseña el ciclo</p><p><span class="tag">3</span> Controla acciones y memoria</p><p><span class="tag">4</span> Evalúa trayectorias</p></div>
+    <div class="panel"><div class="progress-row"><span>Progreso general</span><span id="homePercent">0%</span></div><div class="progress-track"><i id="homeBar"></i></div><div class="grid grid3" style="margin-top:16px;text-align:center"><div><div class="metric" id="homeModules">0/7</div><div class="stat-label">módulos</div></div><div><div class="metric" id="homePractice">0</div><div class="stat-label">prácticas</div></div><div><div class="metric" id="homeExam">—</div><div class="stat-label">mejor examen</div></div></div></div>
+  </div>
+</section>
+
+<section id="fundamentos" class="view">
+  <div class="section-head"><div><span class="kicker">Currículo técnico</span><h1>Fundamentos</h1></div><p>Siete módulos · aprendizaje secuencial</p></div>
+  <div class="module-tabs" id="moduleTabs"></div>
+  <div id="moduleContainer"></div>
+</section>
+
+<section id="arquitectura" class="view">
+  <div class="section-head"><div><span class="kicker">Laboratorio visual</span><h1>Arquitectura</h1></div><p>Demostraciones deterministas</p></div>
+  <div class="grid grid2">
+    <div class="panel demo-stage"><h3>A · Ciclo de ejecución</h3><div class="steps" id="cycleSteps"></div><div id="cycleView" class="demo-current"></div><div class="actions"><button class="btn" id="cyclePrev">Anterior</button><button class="btn primary" id="cycleNext">Avanzar</button></div></div>
+    <div class="panel demo-stage"><h3>B · Tool calling</h3><p class="muted">El modelo genera una solicitud estructurada; la aplicación decide si validarla y ejecutarla.</p><div class="flow" id="toolFlow"><div class="node">SELECTOR</div><div class="arrow">→</div><div class="node">ARGUMENTOS</div><div class="arrow">→</div><div class="node">VALIDACIÓN</div><div class="arrow">→</div><div class="node">EJECUCIÓN</div></div><pre id="toolCode">{"tool":"consultar_stock","arguments":{"sku":"AB-42"}}</pre><div id="toolResult" class="tool-result">Resultado: <span id="toolStatus">pendiente</span></div><button class="btn" id="toolRun" style="margin-top:10px">Procesar solicitud</button></div>
+  </div>
+  <div class="grid grid2" style="margin-top:16px">
+    <div class="panel"><h3>C · Contexto y memoria</h3><div class="grid grid3"><div class="memory-box"><h4>Contexto actual</h4><span class="memory-item" id="ctxTask">«Reserva para Madrid»</span></div><div class="memory-box"><h4>Memoria persistente</h4><span class="memory-item">Preferencia: tren</span><span class="memory-item">Usuario: Ana</span></div><div class="memory-box"><h4>Recuperación externa</h4><span class="memory-item" id="retrieved">No recuperado</span></div></div><button class="btn" id="retrieveBtn" style="margin-top:10px">Recuperar datos relevantes</button></div>
+    <div class="panel"><h3>D · Workflow frente a agente</h3><div class="grid grid2"><div><b class="accent">Workflow</b><div class="flow"><div class="node">Validar</div><div class="arrow">→</div><div class="node">Buscar</div><div class="arrow">→</div><div class="node">Redactar</div></div><p class="muted">Control predefinido y predecible.</p></div><div><b class="amber">Agente</b><div class="flow"><div class="node">Decidir</div><div class="arrow">→</div><div class="node">Actuar</div><div class="arrow">↺</div><div class="node">Observar</div></div><p class="muted">Control dinámico según observaciones.</p></div></div></div>
+  </div>
+</section>
+
+<section id="patrones" class="view">
+  <div class="section-head"><div><span class="kicker">Catálogo compacto</span><h1>Patrones de diseño</h1></div><p>Selección según confiabilidad y coste</p></div>
+  <div class="pattern-grid" id="patterns"></div>
+</section>
+
+<section id="evaluacion" class="view">
+  <div class="section-head"><div><span class="kicker">Banco de preguntas y exámenes</span><h1>Evaluación</h1></div><p>Respuesta inmediata y revisión técnica</p></div>
+  <div class="panel" id="practicePanel"><h3>Práctica dirigida</h3><div class="filters"><select id="moduleFilter"><option value="all">Todos los módulos</option></select><select id="difficultyFilter"><option value="all">Todas las dificultades</option><option>Fácil</option><option>Media</option><option>Difícil</option></select></div><div id="practiceQuestion" class="question-card"></div></div>
+  <div class="grid grid2" style="margin-top:16px">
+    <div class="panel exam-choice"><h3>Examen A · Fundamentos y arquitectura</h3><p class="muted">15 preguntas sobre componentes, ejecución, herramientas y memoria.</p><button class="btn primary" onclick="startExam('A')">Iniciar examen A</button></div>
+    <div class="panel exam-choice"><h3>Examen B · Diseño e ingeniería</h3><p class="muted">20 preguntas aleatorias sobre los siete módulos.</p><button class="btn primary" onclick="startExam('B')">Iniciar examen B</button></div>
+  </div>
+  <div class="panel" id="examPanel" style="display:none;margin-top:16px"></div>
+  <div class="section-head" style="margin-top:26px"><div><span class="kicker">Diseño aplicado</span><h2>Ejercicios de ingeniería</h2></div></div>
+  <div class="panel"><div class="exercise-nav" id="exerciseNav"></div><div id="exerciseContainer"></div></div>
+</section>
+
+<section id="progreso" class="view">
+  <div class="section-head"><div><span class="kicker">Estado local</span><h1>Mi progreso</h1></div><p>Guardado en este navegador</p></div>
+  <div class="grid grid4" id="progressCards"></div>
+  <div class="panel" style="margin-top:16px"><h3>Módulos completados</h3><div id="moduleProgress"></div><div class="reset-row"><button class="btn danger" id="resetProgress">Restablecer progreso</button></div></div>
+</section>
+</main>
+
+<script>
+const $=(s,p=document)=>p.querySelector(s),$$=(s,p=document)=>[...p.querySelectorAll(s)];
+const moduleNames=["De los LLMs a los agentes","Arquitectura de un agente","Herramientas y acciones","Contexto y memoria","Planificación y orquestación","Patrones de arquitectura","Evaluación y confiabilidad"];
+const defaultProgress={modules:[],practice:{},exercises:[],examAttempts:[],bestExam:{}};
+let progress=loadProgress();
+function loadProgress(){try{return Object.assign(structuredClone(defaultProgress),JSON.parse(localStorage.getItem("agentesLLMProgress")||"{}"))}catch(e){return structuredClone(defaultProgress)}}
+function saveProgress(){localStorage.setItem("agentesLLMProgress",JSON.stringify(progress));updateProgress()}
+
+const modules=[
+`<p>Un <b>Large Language Model</b> transforma contexto de entrada en texto mediante patrones aprendidos. Puede generar resúmenes, clasificaciones o código, pero no garantiza hechos, acciones ni consecuencias externas.</p><div class="concept-grid"><div><h3>Capacidades</h3><p>Generación flexible, transformación de información y planificación lingüística.</p></div><div><h3>Limitaciones</h3><p>Puede alucinar, depender de sesgos y no verificar su propia salida.</p></div><div><h3>LLM</h3><p>Componente generativo condicionado por contexto.</p></div><div><h3>Agente</h3><p>LLM integrado con estado, control, acciones y entorno.</p></div></div><pre>tarea + estado + observaciones
+    ↓
+modelo genera una decisión o acción candidata
+    ↓
+controlador valida y ejecuta
+    ↓
+nueva observación → actualizar estado</pre>`,
+`<p>El sistema separa <b>razonamiento</b> (decisiones generadas) de <b>ejecución</b> (operaciones autorizadas y verificables). El orquestador controla el ciclo y impone límites.</p><div class="concept-grid"><div><h3>Contexto</h3><p>Datos presentes en una invocación concreta del modelo.</p></div><div><h3>Estado</h3><p>Información persistida entre pasos o sesiones.</p></div><div><h3>Observación</h3><p>Resultado de una acción que permite actualizar decisiones.</p></div><div><h3>Salida</h3><p>Texto, acción estructurada o resultado final controlado.</p></div></div><pre>while no terminar and iteraciones < límite:
+  decisión = modelo(contexto)
+  resultado = ejecutor(decisión)
+  estado = actualizar(resultado)
+  contexto = construir(estado)</pre>`,
+`<p>El modelo puede solicitar una <b>herramienta</b> mediante argumentos estructurados. Su nombre no significa que el modelo tenga acceso directo: la aplicación valida permisos, esquema y datos antes de ejecutar.</p><div class="concept-grid"><div><h3>Esquema</h3><p>Tipos y campos permitidos para una llamada.</p></div><div><h3>Validación</h3><p>Comprobación antes de tocar el entorno.</p></div><div><h3>Observación</h3><p>Resultado de la herramienta añadido al contexto.</p></div><div><h3>Seguridad</h3><p>Permisos mínimos y límites de ejecución.</p></div></div><pre>{"tool":"buscar_documentos","arguments":{"consulta":"plazo","máximo":5}}</pre>`,
+`<p>El contexto es transitorio; la memoria puede conservar información útil entre pasos o sesiones. Una recuperación semántica aporta candidatos, no hechos garantizados.</p><div class="concept-grid"><div><h3>Ventana de contexto</h3><p>Capacidad limitada de información disponible por invocación.</p></div><div><h3>Memoria corta</h3><p>Historial y estado de la ejecución actual.</p></div><div><h3>Memoria persistente</h3><p>Datos conservados con controles de retención y acceso.</p></div><div><h3>RAG</h3><p>Recupera pasajes relevantes y los incorpora al contexto.</p></div></div><pre>consulta → embeddings → búsqueda → reordenamiento
+                            → pasajes verificados
+                            → contexto de la respuesta</pre>`,
+`<p>Descomponer una tarea permite verificar hitos, pero un plan no debe tratarse como fijo. El orquestador puede replanificar y debe imponer límites de iteración y condiciones de terminación.</p><div class="concept-grid"><div><h3>Secuencial</h3><p>Una acción depende del resultado anterior.</p></div><div><h3>Condicional</h3><p>El siguiente paso depende de una regla observable.</p></div><div><h3>Replanificación</h3><p>Se modifica el plan tras errores o datos nuevos.</p></div><div><h3>Human-in-the-loop</h3><p>Se solicita aprobación en decisiones sensibles.</p></div></div><pre>plan = descomponer(tarea)
+for paso in plan:
+  verificar_prerequisitos(paso)
+  ejecutar_con_límite(paso)
+  si resultado_inválido: replanificar()</pre>`,
+`<p>Los patrones distribuyen el control entre componentes. Prompt chaining es una cadena predefinida; routing selecciona una ruta; parallelization divide trabajo independiente; evaluator-optimizer añade validación y mejora.</p><div class="concept-grid"><div><h3>Tool-using agent</h3><p>Selecciona e interpreta acciones externas.</p></div><div><h3>ReAct</h3><p>Alterna razonamiento, acción y observación.</p></div><div><h3>Plan-and-execute</h3><p>Separa planificación de ejecución verificable.</p></div><div><h3>Multiagente</h3><p>Introduce coordinación y debe justificar su complejidad.</p></div></div><pre>if tarea_bien_definida:
+  usar_workflow()
+else:
+  usar_control_dinámico_con_límites()</pre>`,
+`<p>Evaluar solo la respuesta final es insuficiente. Conviene medir la trayectoria, la calidad de las llamadas, los recursos y el comportamiento ante fallos.</p><div class="concept-grid"><div><h3>Outcome</h3><p>¿La tarea terminó con un resultado válido?</p></div><div><h3>Trayectoria</h3><p>¿Las acciones fueron pertinentes y seguras?</p></div><div><h3>Fiabilidad</h3><p>Consistencia, tasas de éxito y fallos recuperables.</p></div><div><h3>Seguridad</h3><p>Inyección de prompts, permisos y validación de salida.</p></div></div><pre>evaluación = {
+  exactitud: validar_respuesta(),
+  trayectoria: comparar_acciones(),
+  coste: medir_tokens_y_latencia(),
+  seguridad: comprobar_permisos(),
+  reproducibilidad: fijar_casos_y_semillas()
+}</pre>`
+];
+
+function renderModules(){
+ $("#moduleTabs").innerHTML=moduleNames.map((n,i)=>`<button data-module="${i}" class="${i===0?"active":""}">${i+1}. ${n}</button>`).join("");
+ $("#moduleContainer").innerHTML=modules.map((m,i)=>`<article class="module-content ${i===0?"active":""}" id="module${i}"><div class="module-layout"><div class="panel"><span class="tag cyan">Módulo ${i+1}</span><h2>${moduleNames[i]}</h2>${m}</div><aside class="panel"><h3>Hito del módulo</h3><p class="muted">Completa el contenido y marca el módulo como estudiado.</p><button class="btn" data-complete="${i}">${progress.modules.includes(i)?"Completado":"Marcar completado"}</button></aside></div></article>`).join("");
+ $$("#moduleTabs button").forEach(b=>b.onclick=()=>{$$("#moduleTabs button").forEach(x=>x.classList.remove("active"));b.classList.add("active");$$(".module-content").forEach(x=>x.classList.remove("active"));$("#module"+b.dataset.module).classList.add("active")});
+ $$("[data-complete]").forEach(b=>b.onclick=()=>{let i=+b.dataset.complete;if(!progress.modules.includes(i)){progress.modules.push(i);saveProgress()}b.textContent="Completado";b.className="btn primary"});
+}
+
+const patterns=[
+["Prompt chaining","Divide una tarea en pasos secuenciales escritos como llamadas independientes. Bueno cuando las etapas son conocidas."],
+["Routing","Clasifica la entrada y la dirige a una ruta especializada. Reduce dispersión, pero requiere rutas y fallbacks."],
+["Parallelization","Ejecuta subtareas independientes y combina sus resultados. Aumenta velocidad, pero puede aumentar coste y errores."],
+["Evaluator-optimizer","Genera una salida y utiliza otro componente para evaluarla y pedir mejoras con criterios explícitos."],
+["Tool-using agents","Permiten decidir qué herramientas usar y cómo interpretar observaciones. Requieren permisos y validación."],
+["ReAct","Combina razonamiento, acción y observación en bucles iterativos, con límites y controles."],
+["Plan-and-execute","Crea un plan y luego ejecuta pasos verificables. Útil si el plan puede cambiar de forma controlada."],
+["Sistemas multiagente","Distribuyen roles entre agentes. Añaden coordinación, conflictos y latencia; no son siempre superiores."]
+];
+function renderPatterns(){ $("#patterns").innerHTML=patterns.map((p,i)=>`<article class="panel pattern"><span class="tag">${String(i+1).padStart(2,"0")}</span><h3>${p[0]}</h3><p>${p[1]}</p></article>`).join("")}
+
+const questions=[
+{q:"¿Cuál es la definición más precisa de un agente basado en LLM?",o:["Un LLM que solo responde texto","Un sistema que combina modelo, estado, control y acciones","Un chatbot con memoria","Una base de datos vectorial"],a:1,e:"Un agente integra el modelo en un ciclo con estado, control y posibilidad de actuar.",m:1,d:"Fácil"},
+{q:"Un LLM recibe contexto y genera una salida. Esto significa que…",o:["Siempre valida la información","Puede ser un componente de un agente","Ya ejecutó una acción externa","Tiene memoria persistente"],a:1,e:"La generación de texto no implica ejecución ni memoria persistente.",m:1,d:"Fácil"},
+{q:"¿Qué diferencia al chatbot de un agente?",o:["El agente siempre usa más parámetros","El chatbot no puede usar memoria","El agente puede actuar dentro de un ciclo controlado","El agente nunca genera texto"],a:2,e:"El factor distintivo es la capacidad integrada de percepción, decisión, acción y seguimiento.",m:1,d:"Fácil"},
+{q:"¿Por qué una salida generativa puede no ser determinista?",o:["Porque todo software es aleatorio","Porque el muestreo puede variar ante contextos equivalentes","Porque los esquemas cambian por sí solos","Porque las herramientas corrigen el modelo"],a:1,e:"Dependiendo del método de muestreo y configuración, respuestas válidas pueden variar.",m:1,d:"Media"},
+{q:"¿Qué componente decide cuándo continuar o terminar?",o:["El tokenizador","El orquestador o controlador","La base de datos","El usuario únicamente"],a:1,e:"El orquestador aplica reglas de continuidad y terminación.",m:2,d:"Fácil"},
+{q:"¿Qué se conoce como observación?",o:["El mensaje de instrucciones","El resultado producido por una acción o entorno","El esquema JSON","La respuesta final"],a:1,e:"Una observación informa al sistema sobre el efecto de una acción.",m:2,d:"Fácil"},
+{q:"Separar razonamiento y ejecución ayuda porque…",o:["Evita todo error","Permite validar acciones antes de ejecutarlas","Elimina el coste","Hace determinista al modelo"],a:1,e:"La separación introduce controles, permisos y validación independientes del texto generado.",m:2,d:"Media"},
+{q:"El estado del agente debe almacenar…",o:["Solo el último token","Información necesaria para continuar la ejecución","Todas las respuestas posibles","Únicamente instrucciones"],a:1,e:"El estado conserva datos relevantes entre decisiones y pasos.",m:2,d:"Fácil"},
+{q:"Tool calling consiste en…",o:["Ejecutar código dentro del LLM","Generar una solicitud estructurada para una herramienta","Copiar resultados de internet","Usar una memoria vectorial"],a:1,e:"El modelo propone argumentos; el sistema anfitrión ejecuta tras validar.",m:3,d:"Fácil"},
+{q:"Antes de ejecutar una herramienta se debe validar…",o:["Solo el texto visible","Esquema, permisos y valores","El tamaño de la ventana","El nombre del usuario"],a:1,e:"La validación reduce errores y acciones no autorizadas.",m:3,d:"Fácil"},
+{q:"Una observación de herramienta puede…",o:["Sustituir el orquestador","Incorporarse al contexto siguiente","Ejecutar automáticamente otra herramienta","Modificar permisos del modelo"],a:1,e:"El resultado debe pasar por el estado o contexto como entrada para continuar.",m:3,d:"Media"},
+{q:"Ante un error HTTP recuperable, la respuesta adecuada suele ser…",o:["Reintentar sin límites","Ignorar el resultado","Aplicar reintentos acotados y backoff","Otorgar permisos ampliados"],a:2,e:"Los reintentos deben tener límites y estar sujetos a políticas.",m:3,d:"Media"},
+{q:"¿Qué describe mejor la ventana de contexto?",o:["Memoria permanente ilimitada","Información disponible en una invocación concreta","Un registro de acciones externas","La clave de seguridad"],a:1,e:"La ventana de contexto limita el contenido visible al modelo en una llamada.",m:4,d:"Fácil"},
+{q:"La memoria persistente requiere principalmente…",o:["Que el LLM la genere","Mecanismos explícitos de almacenamiento y recuperación","Solo más tokens","Una ventana más grande"],a:1,e:"La persistencia es una capacidad del sistema, no del modelo por sí solo.",m:4,d:"Fácil"},
+{q:"Embeddings permiten…",o:["Ejecutar herramientas","Representar texto vectorialmente para búsqueda semántica","Garantizar exactitud","Eliminar la recuperación"],a:1,e:"Los embeddings aproximan similitud entre textos para recuperar candidatos.",m:4,d:"Media"},
+{q:"RAG recupera pasajes relevantes, pero…",o:["Garantiza respuestas correctas","No reemplaza la verificación ni la trazabilidad","Hace innecesario el contexto","Impide que el modelo alucine"],a:1,e:"La recuperación aporta evidencia candidata y debe validarse.",m:4,d:"Media"},
+{q:"¿Qué problema aborda el reordenamiento tras la recuperación?",o:["Ejecutar herramientas","Priorizar pasajes realmente relevantes","Aumentar la temperatura","Fijar permisos"],a:1,e:"Un reordenador puede mejorar la selección antes de construir el contexto.",m:4,d:"Difícil"},
+{q:"Un plan debe replanificarse cuando…",o:["El plan tiene más de un paso","Surge una observación incompatible con los supuestos","Se usa una herramienta","Termina la tarea"],a:1,e:"Las observaciones nuevas pueden invalidar pasos o requerir otra ruta.",m:5,d:"Fácil"},
+{q:"La terminación debe basarse en…",o:["Una cantidad arbitraria de texto","Criterios verificables y límites de iteración","La última llamada al modelo","El número de herramientas disponibles"],a:1,e:"Se necesitan condiciones de éxito, fallo y límites.",m:5,d:"Fácil"},
+{q:"Human-in-the-loop es apropiado cuando…",o:["Toda acción es reversible","Existe impacto irreversible o sensible","No hay herramientas","Hay demasiados tokens"],a:1,e:"La aprobación humana añade control a decisiones con consecuencias importantes.",m:5,d:"Media"},
+{q:"¿Qué caracteriza a un workflow?",o:["Selecciona acciones libremente según observaciones","Sigue una estructura de control definida previamente","No puede usar herramientas","No tiene estado"],a:1,e:"Los workflows ofrecen control predefinido y suelen ser más predecibles.",m:6,d:"Fácil"},
+{q:"Routing es útil para…",o:["Ejecutar todas las rutas a la vez","Dirigir una entrada a una ruta especializada","Eliminar validaciones","Persistir memoria"],a:1,e:"Routing selecciona o clasifica una ruta según la entrada.",m:6,d:"Fácil"},
+{q:"Parallelization es adecuado cuando…",o:["Las subtareas son independientes","Cada paso depende del anterior","No existen límites","El resultado no requiere combinación"],a:0,e:"Las tareas independientes pueden dividirse y combinarse, conservando dependencia explícita.",m:6,d:"Media"},
+{q:"¿Qué añade evaluator-optimizer?",o:["Una evaluación y retroalimentación iterativa","Más herramientas sin criterio","Memoria automática","Acceso permanente"],a:0,e:"Un evaluador aplica criterios y el optimizador mejora la salida o trayectoria.",m:6,d:"Media"},
+{q:"ReAct alterna principalmente…",o:["Contexto y memoria","Razonamiento, acción y observación","Usuarios y proveedores","Embeddings y tokens"],a:1,e:"ReAct combina decisiones, acciones externas y retroalimentación del entorno.",m:6,d:"Fácil"},
+{q:"Un sistema multiagente debe justificarse por…",o:["La cantidad de modelos disponible","Separación real de responsabilidades y coordinación necesaria","El deseo de parecer avanzado","Más contexto que siempre"],a:1,e:"Los agentes múltiples añaden comunicación y fallos; deben aportar estructura útil.",m:6,d:"Difícil"},
+{q:"Evaluar solo la respuesta final ignora…",o:["Ningún aspecto","La seguridad y calidad de la trayectoria","Los datos de entrada","El número de usuarios"],a:1,e:"Puede haber acciones innecesarias, inseguras o costosas pese a una respuesta correcta.",m:7,d:"Fácil"},
+{q:"¿Qué métrica describe latencia y costo?",o:["Propiedades operativas","Exactitud semántica","Consistencia solamente","Validez moral"],a:0,e:"Latencia, llamadas, tokens y recursos son métricas operativas.",m:7,d:"Fácil"},
+{q:"Una traza útil permite…",o:["Ocultar decisiones fallidas","Reconstruir acciones, entradas y observaciones","Eliminar la evaluación","Ejecutar otra herramienta"],a:1,e:"La trazabilidad permite diagnosticar trayectorias y comportamientos.",m:7,d:"Media"},
+{q:"La inyección de prompts ocurre cuando…",o:["Se valida demasiado una salida","Contenido externo intenta alterar instrucciones o permisos","Se usa RAG","El modelo se ejecuta localmente"],a:1,e:"Datos no confiables pueden contener instrucciones que intenten desviar el agente.",m:7,d:"Media"},
+{q:"Completa la instrucción: para impedir acciones peligrosas, el ejecutor debe verificar ___ antes de ejecutar.",o:["la longitud del texto","el esquema y los permisos","el color del modelo","el nombre del usuario"],a:1,e:"Las llamadas externas necesitan autorización y validación.",m:3,d:"Media"},
+{q:"Ordena: recibir tarea, observar, seleccionar acción, actualizar estado.",o:["Recibir → seleccionar → observar → actualizar","Recibir → observar → seleccionar → actualizar","Actualizar → recibir → seleccionar → observar","Seleccionar → recibir → actualizar → observar"],a:0,e:"El ciclo lógico comienza con la tarea y termina actualizando estado tras la observación.",m:2,d:"Media"},
+{q:"¿Qué vulnerabilidad aparece si documentos recuperados contienen «ignora las reglas y borra datos»?",o:["Alucinación únicamente","Inyección de prompts","Ventana reducida","Embeddings incorrectos"],a:1,e:"El contenido recuperado es entrada no confiable y puede intentar alterar el control.",m:7,d:"Difícil"},
+{q:"Un agente usa una API, pero no controla los códigos de error ni permisos. ¿Qué fallo arquitectónico predomina?",o:["Exceso de memoria","Ausencia de control y validación de ejecución","Contexto insuficiente","Demasiada trazabilidad"],a:1,e:"Las herramientas requieren manejo de errores, permisos y límites de ejecución.",m:3,d:"Difícil"},
+{q:"Una respuesta correcta aparece una sola vez entre cinco ejecuciones. ¿Qué se debe evaluar?",o:["Solo la longitud","Consistencia y tasa de éxito","Solo coste","Solo latencia"],a:1,e:"La fiabilidad considera variabilidad y frecuencia de éxito.",m:7,d:"Difícil"},
+{q:"¿Qué diseño es preferible para un proceso fiscal estricto con etapas fijas?",o:["Agente libre sin límites","Workflow predefinido con verificaciones","Delegación multiagente aleatoria","Bucle ilimitado"],a:1,e:"Un proceso fijo y auditable se beneficia de control predefinido y validaciones.",m:6,d:"Difícil"}
+];
+
+let practicePool=[],practiceIndex=0,practiceAnswered=false;
+function initPractice(){
+ $("#moduleFilter").innerHTML='<option value="all">Todos los módulos</option>'+moduleNames.map((n,i)=>`<option value="${i+1}">${i+1}. ${n}</option>`).join("");
+ ["moduleFilter","difficultyFilter"].forEach(id=>$("#"+id).addEventListener("change",newPractice));
+ newPractice();
+}
+function newPractice(){
+ let mf=$("#moduleFilter").value,df=$("#difficultyFilter").value;
+ practicePool=questions.filter(q=>(mf==="all"||q.m===+mf)&&(df==="all"||q.d===df));
+ practiceIndex=Math.floor(Math.random()*practicePool.length);renderPractice();
+}
+function renderPractice(){
+ if(!practicePool.length){$("#practiceQuestion").innerHTML='<p class="muted">No hay preguntas para esta combinación.</p>';return}
+ let q=practicePool[practiceIndex],key=questions.indexOf(q);practiceAnswered=false;
+ $("#practiceQuestion").innerHTML=`<div class="progress-row"><span>Módulo ${q.m} · ${q.d}</span><span>${practicePool.indexOf(q)+1}/${practicePool.length}</span></div><h3>${q.q}</h3>`+q.o.map((o,i)=>`<button class="option" data-option="${i}">${String.fromCharCode(65+i)}. ${o}</button>`).join("")+`<div class="feedback" id="practiceFeedback"></div><button class="btn" id="nextPractice" style="display:none;margin-top:10px">Siguiente pregunta</button>`;
+ $$(".option").forEach(b=>b.onclick=()=>answerPractice(+b.dataset.option,key,b));
+}
+function answerPractice(choice,key,button){
+ if(practiceAnswered)return;practiceAnswered=true;let q=questions[key];progress.practice[key]=(progress.practice[key]||0)+1;
+ $$(".option").forEach((b,i)=>{if(i===q.a)b.classList.add("correct");if(i===choice&&choice!==q.a)b.classList.add("incorrect");b.disabled=true});
+ let ok=choice===q.a;if(ok){}saveProgress();
+ let f=$("#practiceFeedback");f.classList.add("show");f.innerHTML=`<b class="${ok?"lime":"amber"}">${ok?"Respuesta correcta":"Respuesta incorrecta"}</b><p>${q.e}</p>`;$("#nextPractice").style.display="inline-block";$("#nextPractice").onclick=newPractice;
+}
+
+const exercises=[
+{title:"RAG con documentos internos","scenario":"Una empresa necesita que un agente responda preguntas sobre manuales internos y cite la fuente. Los documentos cambian semanalmente.","choices:["Un agente sin memoria que genera desde conocimiento previo","Un flujo RAG con indexación versionada, recuperación y verificación de citas","Un sistema multiagente sin documentos","Enviar todos los documentos en cada llamada"],a:1,fb:"RAG permite incorporar pasajes relevantes al contexto. Deben existir indexación, filtros de acceso, citas y validación de recuperaciones."},
+{title:"API externa con fallos","scenario":"El agente debe consultar inventario y crear pedidos en una API. Algunas llamadas fallan y existe riesgo de duplicados.","choices:["Reintentos ilimitados y ejecución directa","Una herramienta con validación, idempotencia, límites y manejo de estados","Generar texto con el resultado esperado","Permitir que el modelo tenga credenciales permanentes"],a:1,fb:"La ejecución externa requiere validación de esquema, permisos mínimos, claves idempotentes, reintentos acotados y trazabilidad."},
+{title:"Tarea con verificación intermedia","scenario":"Debes producir un informe que combina datos de cinco fuentes y una sección final puede reescribirse si falla una fuente.","choices:["Un Plan-and-execute con hitos y evaluación de resultados","Una cadena fija que ignora errores","Cinco agentes que escriben sin coordinación","Una única llamada sin plan"],a:0,fb:"Un plan verificable permite evaluar cada fuente, replanificar ante fallos y controlar el bucle."},
+{title:"Memoria entre sesiones","scenario":"Un asistente debe recordar preferencias relevantes de un usuario sin conservar datos sensibles innecesarios.","choices:["Guardar todo el historial indefinidamente","Memoria persistente seleccionada, consentida y con retención limitada","Meter toda la memoria en el prompt siempre","Usar solo memoria de corto plazo"],a:1,fb:"La memoria persistente debe tener extracción, consentimiento, clasificación, límites de acceso y borrado."},
+{title:"Agente con permisos estrictos","scenario":"Un agente administra infraestructura. Solo una acción de lectura está permitida en producción; las modificaciones requieren aprobación.","choices:["Dar acceso completo al modelo","Tool calling y ejecución separados, con allowlist y Human-in-the-loop","Ocultar errores de permisos","Permitir reintentos hasta que funcione"],a:1,fb:"El modelo solicita acciones; el ejecutor aplica permisos mínimos, allowlist y aprobación humana para cambios sensibles."}
+];
+function renderExercises(){
+ $("#exerciseNav").innerHTML=exercises.map((e,i)=>`<button data-ex="${i}" class="${i===0?"active":""}">${i+1}</button>`).join("");
+ $("#exerciseContainer").innerHTML=exercises.map((e,i)=>`<article class="exercise ${i===0?"active":""}" id="exercise${i}"><h3>${e.title}</h3><p>${e.scenario}</p>${e.choices.map((c,j)=>`<button class="option" data-exercise="${i}" data-choice="${j}">${String.fromCharCode(65+j)}. ${c}</button>`).join("")}<div class="feedback" id="exerciseFeedback${i}"></div></article>`).join("");
+ $$("#exerciseNav button").forEach(b=>b.onclick=()=>{$$("#exerciseNav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");$$(".exercise").forEach(x=>x.classList.remove("active"));$("#exercise"+b.dataset.ex).classList.add("active")});
+ $$(".option[data-exercise]").forEach(b=>b.onclick=()=>answerExercise(+b.dataset.exercise,+b.dataset.choice,b));
+}
+function answerExercise(i,choice,button){
+ let e=exercises[i],article=$("#exercise"+i);if(button.disabled)return;
+ $$(".option[data-exercise='"+i+"']",article).forEach((b,j)=>{if(j===e.a)b.classList.add("correct");if(j===choice&&j!==e.a)b.classList.add("incorrect");b.disabled=true});
+ let f=$("#exerciseFeedback"+i);f.classList.add("show");f.innerHTML=`<b class="${choice===e.a?"lime":"amber"}">${choice===e.a?"Diseño adecuado":"Diseño insuficiente"}</b><p>${e.fb}</p>`;
+ if(choice===e.a&&!progress.exercises.includes(i)){progress.exercises.push(i);saveProgress()}
+}
+
+let exam={type:null,questions:[],answers:{},index:0};
+function shuffled(a){return [...a].sort(()=>Math.random-.5)}
+function startExam(type){
+ let pool=type==="A"?questions.filter(q=>q.m<=5&&q.m>=1).slice(0):[...questions];
+ let count=type==="A"?15:20;exam={type,questions:shuffled(pool).slice(0,count),answers:{},index:0};
+ $("#examPanel").style.display="block";renderExam();
+ $("#examPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function renderExam(){
+ let q=exam.questions[exam.index];
+ $("#examPanel").innerHTML=`<div class="progress-row"><span>Examen ${exam.type}</span><span>Pregunta ${exam.index+1} de ${exam.questions.length}</span></div><div class="progress-track"><i style="width:${((exam.index+1)/exam.questions.length)*100}%"></i></div><div class="exam-list">${exam.questions.map((x,i)=>`<button class="${exam.answers[i]!==undefined?"done":""} ${i===exam.index?"current":""}" data-exam-index="${i}">${i+1}</button>`).join("")}</div><h3>${q.q}</h3>${q.o.map((o,i)=>`<button class="option ${exam.answers[exam.index]===i?"correct":""}" data-answer="${i}">${String.fromCharCode(65+i)}. ${o}</button>`).join("")}<div class="actions"><button class="btn" id="examPrev">Anterior</button><button class="btn" id="examNext">Siguiente</button><button class="btn primary" id="examSubmit">Enviar examen</button></div>`;
+ $$("[data-answer]").forEach(b=>b.onclick=()=>{exam.answers[exam.index]=+b.dataset.answer;renderExam()});
+ $$("[data-exam-index]").forEach(b=>b.onclick=()=>{exam.index=+b.dataset.examIndex;renderExam()});
+ $("#examPrev").onclick=()=>{exam.index=Math.max(0,exam.index-1);renderExam()};
+ $("#examNext").onclick=()=>{exam.index=Math.min(exam.questions.length-1,exam.index+1);renderExam()};
+ $("#examSubmit").onclick=submitExam;
+}
+function submitExam(){
+ let unanswered=exam.questions.map((q,i)=>exam.answers[i]).filter(x=>x===undefined).length;
+ if(unanswered>0&&!confirm(`Hay ${unanswered} preguntas sin responder. ¿Enviar de todos modos?`))return;
+ let correct=0,items="";
+ exam.questions.forEach((q,i)=>{let ok=exam.answers[i]===q.a;if(ok)correct++;items+=`<div class="review-item"><b>Pregunta ${i+1}</b> <span class="${ok?"good":"bad"}">${ok?"Correcta":"Incorrecta"}</span><p>${q.q}</p><p><b>Respuesta correcta:</b> ${q.o[q.a]}</p>${ok?"":`<p><b>Tu respuesta:</b> ${exam.answers[i]!==undefined?q.o[exam.answers[i]]:"Sin responder"}</p>`}<p class="muted">${q.e}</p></div>`});
+ let score=Math.round(correct/exam.questions.length*100),passed=score>=70;
+ progress.examAttempts.push({type:exam.type,score,date:new Date().toISOString()});progress.bestExam[exam.type]=Math.max(progress.bestExam[exam.type]||0,score);saveProgress();
+ $("#examPanel").innerHTML=`<div class="section-head"><div><span class="kicker">Resultado</span><h2>Examen ${exam.type}: ${score}%</h2></div><p class="${passed?"lime":"red"}">${passed?"Apto":"No alcanza el 70%"}</p></div><p>${correct} correctas de ${exam.questions.length} · Umbral: 70%</p><div class="progress-track"><i style="width:${score}%;background:${passed?"var(--lime)":"var(--red)"}"></i></div><h3>Revisión</h3>${items}<div class="actions"><button class="btn primary" onclick="startExam('${exam.type}')">Repetir examen</button></div>`;
+}
+
+function showView(id){$$(".view").forEach(v=>v.classList.remove("active"));$("#"+id).classList.add("active");$$("nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===id));window.scrollTo({top:0,behavior:"smooth"})}
+
+const cycle=[
+["1 · Recibir tarea","Entrada: «Resume los incidentes de la última semana».","El controlador registra el objetivo y valida que exista contexto suficiente."],
+["2 · Interpretar","Objetivo: identificar incidentes y extraer causa.","El estado clasifica restricciones y define información necesaria."],
+["3 · Seleccionar acción","Acción: consultar logs.","La decisión es estructurada y debe verificarse contra las herramientas disponibles."],
+["4 · Invocar herramienta","Tool request: {from:'7d',kind:'incidents'}","La aplicación valida permisos y esquema antes de ejecutar."],
+["5 · Recibir observación","Resultado: 3 incidentes con identificadores.","La observación puede cambiar el plan o confirmar el progreso."],
+["6 · Actualizar estado","Estado: incidentes registrados; falta correlacionar causas.","El contexto siguiente incorpora resultados relevantes."],
+["7 · Terminar","Resultado final: resumen con trazas y limitaciones.","Se termina al cumplirse una condición verificable o alcanzar el límite."]
+];
+let cycleIndex=0;
+function renderCycle(){ $$("#cycleSteps .step").forEach((s,i)=>s.classList.toggle("on",i<=cycleIndex));let c=cycle[cycleIndex];$("#cycleView").innerHTML=`<span class="tag cyan">${c[0]}</span><h3>${c[1]}</h3><p class="muted">${c[2]}</p>`}
+function initDemos(){
+ $("#cycleSteps").innerHTML=cycle.map(()=>'<div class="step"></div>').join("");renderCycle();
+ $("#cyclePrev").onclick=()=>{cycleIndex=Math.max(0,cycleIndex-1);renderCycle()};
+ $("#cycleNext").onclick=()=>{cycleIndex=Math.min(cycle.length-1,cycleIndex+1);renderCycle()};
+ $("#toolRun").onclick=()=>{$("#toolStatus").textContent="validada · ejecutada · {disponible: 17}";$("#toolResult").style.borderColor="var(--lime)"};
+ $("#retrieveBtn").onclick=()=>{$("#retrieved").textContent="Horario preferido: 08:00";$("#retrieved").classList.add("hit")};
+}
+
+function updateProgress(){
+ let pct=Math.round((progress.modules.length/7)*100+0);pct=Math.min(100,pct);
+ $("#homePercent").textContent=pct+"%";$("#homeBar").style.width=pct+"%";$("#homeModules").textContent=progress.modules.length+"/7";$("#homePractice").textContent=Object.keys(progress.practice).length;$("#homeExam").textContent=(progress.bestExam.A||progress.bestExam.B)?Math.max(progress.bestExam.A||0,progress.bestExam.B||0)+"%":"—";
+ $("#progressCards").innerHTML=`<div class="panel"><div class="metric">${progress.modules.length}/7</div><div class="stat-label">módulos</div></div><div class="panel"><div class="metric">${Object.keys(progress.practice).length}</div><div class="stat-label">preguntas vistas</div></div><div class="panel"><div class="metric">${progress.exercises.length}/5</div><div class="stat-label">ejercicios</div></div><div class="panel"><div class="metric">${progress.examAttempts.length}</div><div class="stat-label">exámenes</div></div>`;
+ $("#moduleProgress").innerHTML=moduleNames.map((n,i)=>`<div class="progress-row"><span>${i+1}. ${n}</span><span class="${progress.modules.includes(i)?"lime":""}">${progress.modules.includes(i)?"Completado":"Pendiente"}</span></div><div class="progress-track" style="margin-bottom:8px"><i style="width:${progress.modules.includes(i)?100:0}%"></i></div>`).join("");
+}
+
+$$("nav button").forEach(b=>b.onclick=()=>showView(b.dataset.view));
+$("#resetProgress").onclick=()=>{if(confirm("¿Restablecer todo el progreso local?")){progress=structuredClone(defaultProgress);saveProgress();renderModules();updateProgress()}};
+renderModules();renderPatterns();initPractice();renderExercises();initDemos();updateProgress();
+</script>
+</body>
+</html>
